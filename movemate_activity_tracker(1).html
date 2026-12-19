@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1720">
+<title>MoveMate — Activity Tracker</title>
+<style>
+:root{
+  --bg:#0b1720;--panel:#12232d;--panel2:#172d38;--line:#28434e;
+  --text:#eef7f5;--muted:#9db2b5;--mint:#5ee0b2;--blue:#7db8ff;
+  --orange:#ffbd78;--red:#ff8585;--shadow:0 14px 36px rgba(0,0,0,.18);
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 10% 0%,#173341 0,transparent 32%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.app{max-width:1180px;margin:auto;padding:26px 20px 50px}
+header{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:25px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(135deg,#5ee0b2,#4a9fe8);color:#08202a;font-size:25px;font-weight:900}
+h1{font-size:25px;line-height:1.1;margin:0;letter-spacing:-.6px}
+.sub{color:var(--muted);font-size:13px;margin-top:4px}
+.header-pill{border:1px solid var(--line);background:#12232dcc;border-radius:999px;padding:9px 14px;color:var(--muted);font-size:12px}
+.hero{display:grid;grid-template-columns:1.45fr .8fr;gap:18px;margin-bottom:18px}
+.panel{background:linear-gradient(145deg,#142832,#10212a);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow)}
+.hero-main{min-height:174px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(115deg,#173b3c,#15303a 65%,#182a3a)}
+.eyebrow{color:var(--mint);font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase}
+.hero h2{font-size:clamp(23px,3vw,34px);line-height:1.15;letter-spacing:-.7px;margin:9px 0 7px;max-width:600px}
+.hero p{color:#b7cbca;margin:0;max-width:560px}
+.hero-stat{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.hero-stat strong{font-size:34px;line-height:1;color:var(--mint)}
+.hero-stat span{font-size:12px;color:var(--muted)}
+.section-title{font-size:16px;margin:0 0 15px;letter-spacing:-.2px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.metric{padding:17px}
+.metric .label{color:var(--muted);font-size:12px}
+.metric .value{font-size:27px;font-weight:750;margin:5px 0 1px;letter-spacing:-.7px}
+.metric .hint{font-size:11px;color:var(--muted)}
+.metric .icon{float:right;font-size:19px;opacity:.9}
+.main-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;align-items:start}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field.full{grid-column:1/-1}
+label{font-size:12px;color:#b9cccd;font-weight:650}
+input,select{width:100%;border:1px solid #34515c;background:#0c1b23;color:var(--text);padding:11px 12px;border-radius:10px;outline:none}
+input:focus,select:focus{border-color:var(--mint);box-shadow:0 0 0 3px #5ee0b21b}
+.primary{border:0;background:var(--mint);color:#08231e;font-weight:800;border-radius:11px;padding:12px 17px}
+.primary:hover{filter:brightness(1.06)}
+.secondary{border:1px solid #3b5963;background:#1a303a;color:var(--text);border-radius:10px;padding:10px 13px}
+.ghost{border:1px solid transparent;background:transparent;color:var(--muted);padding:7px 9px;border-radius:8px}
+.ghost:hover{background:#223b45;color:var(--text)}
+.form-actions{display:flex;gap:9px;align-items:center;margin-top:14px}
+.small-note{font-size:11px;color:var(--muted);margin-top:9px}
+.alerts{display:grid;gap:9px}
+.alert{display:flex;gap:10px;padding:11px 12px;border:1px solid #36515a;border-radius:12px;background:#10242d;color:#c4d5d4;font-size:12px}
+.alert .symbol{font-size:17px}
+.alert.good{border-color:#276b58;background:#102c29}
+.alert.warn{border-color:#775936;background:#302719}
+.alert.info{border-color:#365a7b;background:#17293a}
+.goal-row{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.goal-row input{max-width:110px;padding:8px}
+.progress-track{height:11px;border-radius:20px;background:#29414a;overflow:hidden;margin:12px 0 7px}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#5ee0b2,#7db8ff);border-radius:20px;transition:width .25s}
+.progress-meta{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}
+.chart-wrap{height:210px;position:relative}
+canvas{width:100%;height:100%;display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:6px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px}
+.history-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:22px 0 12px}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.filters input,.filters select{width:auto;min-width:130px;padding:8px 10px;font-size:12px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:620px}
+th{text-align:left;color:var(--muted);font-size:11px;font-weight:700;padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:12px;border-bottom:1px solid #203943;font-size:13px}
+tbody tr:last-child td{border-bottom:0}
+.activity-name{font-weight:700}
+.tag{display:inline-block;border:1px solid #34515c;color:#bcd2d1;border-radius:999px;padding:3px 8px;font-size:10px}
+.energy{color:var(--orange);letter-spacing:1px}
+.row-actions{white-space:nowrap}
+.empty{text-align:center;color:var(--muted);padding:28px 12px}
+.footer{text-align:center;color:#6f898d;font-size:11px;margin-top:24px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#e8fff6;color:#09271e;padding:10px 16px;border-radius:10px;box-shadow:var(--shadow);font-weight:700;font-size:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:5}
+.toast.show{opacity:1}
+@media(max-width:800px){.hero{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}.main-grid{grid-template-columns:1fr}.app{padding:18px 13px 36px}}
+@media(max-width:480px){header{align-items:flex-start}.header-pill{display:none}.panel{padding:16px;border-radius:16px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.history-head{align-items:flex-start;flex-direction:column}.filters{width:100%}.filters input,.filters select{flex:1;min-width:0;width:100%}.metric .value{font-size:24px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="brand"><div class="logo">↗</div><div><h1>MoveMate</h1><div class="sub">Small moves. Strong habits.</div></div></div>
+  <div class="header-pill">● Your activity, saved on this device</div>
+</header>
+
+<section class="hero">
+  <div class="panel hero-main">
+    <div><div class="eyebrow">Your weekly movement snapshot</div><h2>Make every active minute count.</h2><p>Log your movement, notice your patterns, and build a steady weekly routine.</p></div>
+    <div class="hero-stat"><strong id="heroMinutes">0 min</strong><span>active in the last 7 days</span></div>
+  </div>
+  <div class="panel">
+    <h3 class="section-title">Weekly goal</h3>
+    <div class="goal-row"><span class="sub">Active minutes target</span><input id="goalInput" type="number" min="1" max="10000" value="150" aria-label="Weekly active minutes goal"></div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-meta"><span id="progressText">0 of 150 min</span><strong id="progressPercent">0%</strong></div>
+    <div class="small-note">You can change your goal at any time.</div>
+  </div>
+</section>
+
+<section class="metrics">
+  <div class="panel metric"><span class="icon">⏱</span><div class="label">Last 7 days</div><div class="value" id="totalMinutes">0</div><div class="hint">active minutes</div></div>
+  <div class="panel metric"><span class="icon">📅</span><div class="label">Active days</div><div class="value" id="activeDays">0/7</div><div class="hint">days with movement</div></div>
+  <div class="panel metric"><span class="icon">🏃</span><div class="label">Top activity</div><div class="value" id="topActivity" style="font-size:19px">—</div><div class="hint">by active minutes</div></div>
+  <div class="panel metric"><span class="icon">✨</span><div class="label">Average energy</div><div class="value" id="avgEnergy">—</div><div class="hint">after activity · out of 5</div></div>
+</section>
+
+<section class="main-grid">
+  <div class="panel" id="entryPanel">
+    <h3 class="section-title" id="formTitle">＋ Add an activity</h3>
+    <form id="activityForm">
+      <div class="form-grid">
+        <div class="field"><label for="date">Date</label><input id="date" type="date" required></div>
+        <div class="field"><label for="activity">Activity</label><select id="activity" required><option value="">Choose activity</option><option>Walking</option><option>Running</option><option>Cycling</option><option>Sports</option><option>Dance</option><option>Swimming</option><option>Yoga</option><option>Workout</option><option>Other</option></select></div>
+        <div class="field"><label for="minutes">Active minutes</label><input id="minutes" type="number" min="1" max="1440" step="1" placeholder="e.g. 30" required></div>
+        <div class="field"><label for="energy">Energy after activity</label><select id="energy" required><option value="">Choose 1–5</option><option value="1">1 · Very low</option><option value="2">2 · Low</option><option value="3">3 · Okay</option><option value="4">4 · Good</option><option value="5">5 · Great</option></select></div>
+      </div>
+      <div class="form-actions"><button class="primary" type="submit" id="saveBtn">Save activity</button><button class="secondary" type="button" id="cancelEdit" hidden>Cancel</button></div>
+      <div class="small-note">Use fictional or sample information only. Your entries stay in this browser.</div>
+    </form>
+  </div>
+
+  <div style="display:grid;gap:18px">
+    <div class="panel">
+      <h3 class="section-title">Activity breakdown · last 7 days</h3>
+      <div class="chart-wrap"><canvas id="activityChart" aria-label="Bar chart of active minutes by activity type"></canvas></div>
+      <div class="legend"><span><i class="dot" style="background:#5ee0b2"></i>Minutes by activity</span></div>
+    </div>
+    <div class="panel">
+      <h3 class="section-title">Smart alerts</h3>
+      <div class="alerts" id="alerts" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<div class="history-head">
+  <div><h3 class="section-title" style="margin:0">Activity history</h3><div class="sub">Your saved entries · newest first</div></div>
+  <div class="filters">
+    <input id="search" type="search" placeholder="Search activities…" aria-label="Search activity history">
+    <select id="categoryFilter" aria-label="Filter by activity"><option value="">All activities</option><option>Walking</option><option>Running</option><option>Cycling</option><option>Sports</option><option>Dance</option><option>Swimming</option><option>Yoga</option><option>Workout</option><option>Other</option></select>
+    <input id="fromDate" type="date" aria-label="Filter from date">
+    <input id="toDate" type="date" aria-label="Filter to date">
+  </div>
+</div>
+<div class="panel table-wrap">
+<table>
+<thead><tr><th>Date</th><th>Activity</th><th>Minutes</th><th>Energy after</th><th>Actions</th></tr></thead>
+<tbody id="historyBody"><tr><td colspan="5" class="empty">No activity yet. Add your first entry above.</td></tr></tbody>
+</table>
+</div>
+<div class="footer">MoveMate · Your movement data is stored locally in this browser. No account or server required.</div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+  const KEY = 'movemate_activity_entries_v1';
+  const GOAL_KEY = 'movemate_weekly_goal_v1';
+  const $ = id => document.getElementById(id);
+  let entries = loadEntries();
+  let editingId = null;
+  let goal = Number(localStorage.getItem(GOAL_KEY)) || 150;
+
+  function loadEntries(){
+    try { const v = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(v) ? v : []; }
+    catch { return []; }
+  }
+  function save(){ localStorage.setItem(KEY, JSON.stringify(entries)); }
+  function dateKey(d){ return d.toISOString().slice(0,10); }
+  function todayKey(){ const d=new Date(); d.setHours(12,0,0,0); return dateKey(d); }
+  function parseDate(s){ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d,12); }
+  function daysAgo(n){ const d=new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate()-n); return dateKey(d); }
+  function inLast7(date){ const k=todayKey(); return date >= daysAgo(6) && date <= k; }
+  function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function notify(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(notify.timer); notify.timer=setTimeout(()=>t.classList.remove('show'),2200); }
+  function total(list){ return list.reduce((s,e)=>s+Number(e.minutes),0); }
+
+  $('date').value = todayKey();
+  $('goalInput').value = goal;
+
+  $('activityForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const date=$('date').value, activity=$('activity').value;
+    const minutes=Number($('minutes').value), energy=Number($('energy').value);
+    if(!date || !activity || !Number.isInteger(minutes) || minutes<1 || minutes>1440 || !Number.isInteger(energy) || energy<1 || energy>5){
+      notify('Please enter valid activity details.'); return;
+    }
+    if(date > todayKey()){ notify('Please choose today or an earlier date.'); return; }
+    const record={id:editingId || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())+Math.random()),date,activity,minutes,energy};
+    if(editingId){ entries=entries.map(x=>x.id===editingId?record:x); notify('Activity updated.'); }
+    else { entries.push(record); notify('Activity saved.'); }
+    save(); resetForm(); render();
+  });
+
+  function resetForm(){ editingId=null; $('activityForm').reset(); $('date').value=todayKey(); $('formTitle').textContent='＋ Add an activity'; $('saveBtn').textContent='Save activity'; $('cancelEdit').hidden=true; }
+  $('cancelEdit').addEventListener('click',resetForm);
+  $('goalInput').addEventListener('change',()=>{
+    const n=Number($('goalInput').value);
+    if(!Number.isInteger(n)||n<1||n>10000){$('goalInput').value=goal;notify('Goal must be between 1 and 10,000 minutes.');return;}
+    goal=n;localStorage.setItem(GOAL_KEY,String(goal));render();
+  });
+  ['search','categoryFilter','fromDate','toDate'].forEach(id=>$(id).addEventListener('input',renderHistory));
+
+  function weekEntries(){ return entries.filter(e=>inLast7(e.date)); }
+  function render(){
+    const week=weekEntries(), mins=total(week), active=new Set(week.map(e=>e.date)).size;
+    $('heroMinutes').textContent=mins+' min';
+    $('totalMinutes').textContent=mins;
+    $('activeDays').textContent=active+'/7';
+    const by={}; week.forEach(e=>by[e.activity]=(by[e.activity]||0)+e.minutes);
+    const top=Object.entries(by).sort((a,b)=>b[1]-a[1])[0];
+    $('topActivity').textContent=top?top[0]:'—';
+    const avg=week.length?week.reduce((s,e)=>s+e.energy,0)/week.length:0;
+    $('avgEnergy').textContent=week.length?avg.toFixed(1)+'/5':'—';
+    const pct=Math.min(100,Math.round(mins/goal*100));
+    $('progressFill').style.width=pct+'%'; $('progressText').textContent=mins+' of '+goal+' min'; $('progressPercent').textContent=pct+'%';
+    drawChart(by); renderAlerts(week,mins); renderHistory();
+  }
+
+  function drawChart(by){
+    const canvas=$('activityChart'), rect=canvas.getBoundingClientRect(), dpr=window.devicePixelRatio||1;
+    canvas.width=Math.max(280,rect.width)*dpr; canvas.height=210*dpr;
+    const ctx=canvas.getContext('2d'); ctx.scale(dpr,dpr);
+    const w=canvas.width/dpr,h=canvas.height/dpr;
+    const items=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,6);
+    ctx.clearRect(0,0,w,h);
+    if(!items.length){ctx.fillStyle='#91a9aa';ctx.font='13px system-ui';ctx.textAlign='center';ctx.fillText('Log an activity to see your chart',w/2,h/2);return;}
+    const left=38,right=10,top=12,bottom=35,plotW=w-left-right,plotH=h-top-bottom;
+    const max=Math.max(10,...items.map(x=>x[1])), step=plotW/items.length, barW=Math.min(42,step*.56);
+    ctx.font='10px system-ui';ctx.textAlign='right';ctx.fillStyle='#8fa8aa';
+    for(let i=0;i<=3;i++){const y=top+plotH-(plotH*i/3);ctx.fillText(Math.round(max*i/3),left-8,y+3);ctx.strokeStyle='#29434c';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();}
+    items.forEach(([name,val],i)=>{
+      const x=left+i*step+(step-barW)/2, bh=val/max*plotH, y=top+plotH-bh;
+      const grad=ctx.createLinearGradient(0,y,0,top+plotH);grad.addColorStop(0,'#7db8ff');grad.addColorStop(1,'#5ee0b2');
+      ctx.fillStyle=grad;ctx.beginPath();ctx.roundRect(x,y,barW,bh,5);ctx.fill();
+      ctx.fillStyle='#d4e4e1';ctx.textAlign='center';ctx.font='10px system-ui';
+      const label=name.length>9?name.slice(0,8)+'…':name;ctx.fillText(label,x+barW/2,h-13);
+    });
+  }
+
+  function renderAlerts(week,mins){
+    const box=$('alerts'), latest=entries.reduce((a,b)=>!a||b.date>a.date?b:a,null);
+    const inactiveDays=latest?Math.floor((parseDate(todayKey())-parseDate(latest.date))/86400000):null;
+    const remaining=Math.max(0,goal-mins);
+    const alerts=[];
+    if(!latest) alerts.push(['ℹ️','Start with a small activity today and your dashboard will begin tracking your progress.','info']);
+    else if(inactiveDays>=3) alerts.push(['⏰',`No activity logged for ${inactiveDays} days. Time to move!`,'warn']);
+    else alerts.push(['🌱',`Nice work keeping your activity log current. ${inactiveDays===0?'You have logged activity today.':'Your latest entry is '+inactiveDays+' day(s) ago.'}`,'good']);
+    if(remaining>0) alerts.push(['🎯',`You're ${remaining} minutes short of this week's goal. Keep building steadily!`,'info']);
+    else alerts.push(['🏆',`Weekly goal reached! You've logged ${mins-goal} minutes above your target.`,'good']);
+    if(week.length && mins<goal && (7-new Set(week.map(e=>e.date)).size)>0){
+      const needed=Math.ceil(remaining/Math.max(1,7-new Set(week.map(e=>e.date)).size));
+      alerts.push(['📌',`To reach your goal, aim for about ${needed} active minutes on each remaining day in this 7-day window.`,'info']);
+    }
+    box.innerHTML=alerts.map(a=>`<div class="alert ${a[2]}"><span class="symbol">${a[0]}</span><span>${esc(a[1])}</span></div>`).join('');
+  }
+
+  function renderHistory(){
+    const q=$('search').value.trim().toLowerCase(), cat=$('categoryFilter').value, from=$('fromDate').value, to=$('toDate').value;
+    const list=entries.filter(e=>(!q||e.activity.toLowerCase().includes(q)||e.date.includes(q))&&(!cat||e.activity===cat)&&(!from||e.date>=from)&&(!to||e.date<=to)).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+    $('historyBody').innerHTML=list.length?list.map(e=>`<tr><td>${esc(parseDate(e.date).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}))}</td><td><span class="activity-name">${esc(e.activity)}</span></td><td>${e.minutes} min</td><td><span class="energy">${'★'.repeat(e.energy)}${'☆'.repeat(5-e.energy)}</span></td><td class="row-actions"><button class="ghost" data-edit="${esc(e.id)}" aria-label="Edit ${esc(e.activity)}">Edit</button><button class="ghost" data-delete="${esc(e.id)}" aria-label="Delete ${esc(e.activity)}">Delete</button></td></tr>`).join(''):`<tr><td colspan="5" class="empty">No matching records found.</td></tr>`;
+    $('historyBody').querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>editEntry(b.dataset.edit)));
+    $('historyBody').querySelectorAll('[data-delete]').forEach(b=>b.addEventListener('click',()=>deleteEntry(b.dataset.delete)));
+  }
+  function editEntry(id){
+    const e=entries.find(x=>x.id===id);if(!e)return;
+    editingId=id;$('date').value=e.date;$('activity').value=e.activity;$('minutes').value=e.minutes;$('energy').value=String(e.energy);
+    $('formTitle').textContent='✎ Edit activity';$('saveBtn').textContent='Update activity';$('cancelEdit').hidden=false;
+    $('entryPanel').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  function deleteEntry(id){
+    const e=entries.find(x=>x.id===id);if(!e)return;
+    if(!confirm(`Delete ${e.activity} entry from ${e.date}?`))return;
+    entries=entries.filter(x=>x.id!==id);save();if(editingId===id)resetForm();render();notify('Activity deleted.');
+  }
+  window.addEventListener('resize',()=>drawChart(Object.fromEntries(weekEntries().reduce((m,e)=>m.set(e.activity,(m.get(e.activity)||0)+e.minutes),new Map()))));
+  render();
+})();
+</script>
+</body>
+</html>
